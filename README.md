@@ -9,7 +9,7 @@ This project is a [Rails](http://rubyonrails.org/) with tailwind css and esbuild
 To run this project you need to have:
 
 * [asdf](https://asdf-vm.com/)
-* Ruby 4.0.5
+* Ruby 4.0.10
 * Node 24.18.0
 * Yarn 4.17.1
 * [PostgreSQL](http://www.postgresql.org/)
@@ -24,7 +24,7 @@ Once you have it installed on your local, you can do the following:
 asdf plugin add ruby
 asdf plugin add nodejs
 
-asdf install ruby 4.0.5
+asdf install ruby 4.0.10
 asdf install nodejs 24.18.0
 ```
 
