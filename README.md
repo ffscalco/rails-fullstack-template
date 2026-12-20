@@ -10,7 +10,7 @@ To run this project you need to have:
 
 * [asdf](https://asdf-vm.com/)
 * Ruby 4.0.10
-* Node 24.18.0
+* Node 26.15.1
 * Yarn 4.17.1
 * [PostgreSQL](http://www.postgresql.org/)
 
@@ -25,7 +25,7 @@ asdf plugin add ruby
 asdf plugin add nodejs
 
 asdf install ruby 4.0.10
-asdf install nodejs 24.18.0
+asdf install nodejs 26.15.1
 ```
 
 Your local env will be loaded automatically using the versions in the `.tool-versions` file
