@@ -17,7 +17,7 @@ if ENV["CI"]
     exceptions_to_retry: [
       Ferrum::ProcessTimeoutError,
       Ferrum::DeadBrowserError,
-      Ferrum::PendingConnectionsError
+      Ferrum::NavigationTimeoutError
     ]
   )
 end
