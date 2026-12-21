@@ -34,6 +34,8 @@ jobs:
       uses: ./.github/actions/setup-ruby
     - name: Setup DB Environment
       uses: ./.github/actions/setup-db
+    # Both legs need Node: bin/rails test runs test:prepare, which builds JS
+    # via jsbundling-rails (javascript:build => javascript:install => yarn).
     - name: Enable Corepack
       run: corepack enable
     - name: Setup Node.js
