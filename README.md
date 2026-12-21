@@ -2,7 +2,7 @@
 
 This project is a [Rails](http://rubyonrails.org/) with tailwind css and esbuild to compile js
 
-![CI Workflow](https://github.com/ffscalco/rails-fullstack-template/actions/workflows/ci.yml/badge.svg)
+[![CI](https://github.com/ffscalco/rails-fullstack-template/actions/workflows/main-status.yml/badge.svg?branch=main)](https://github.com/ffscalco/rails-fullstack-template/actions/workflows/ci.yml)
 
 ## Dependencies
 
