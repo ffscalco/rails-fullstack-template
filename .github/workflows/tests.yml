@@ -34,9 +34,12 @@ jobs:
       uses: ./.github/actions/setup-ruby
     - name: Setup DB Environment
       uses: ./.github/actions/setup-db
+    # Node is only needed by system tests (asset build); unit tests skip it.
     - name: Enable Corepack
+      if: matrix.test_type == 'system'
       run: corepack enable
     - name: Setup Node.js
+      if: matrix.test_type == 'system'
       uses: actions/setup-node@v7
       with:
         node-version: '26.15.1'
