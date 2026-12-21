@@ -32,4 +32,5 @@ jobs:
       run: bundle exec bundler-audit check --update
 
     - name: Yarn audit
-      run: yarn npm audit
+      # Without --recursive, Yarn only audits direct dependencies; --all includes dev ones.
+      run: yarn npm audit --recursive --all
