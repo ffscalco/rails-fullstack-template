@@ -1,17 +1,96 @@
 name: CI Workflow
 
+# No push trigger: PRs are the only path into main, and a ruleset on main
+# requires PRs to be up to date and the "CI passed" check, so a post-merge
+# run would just repeat a passing check.
 on:
-  push:
-    branches: [ main ]
   pull_request:
     branches: [ main, epic/** ]
+  workflow_dispatch:
+
+# A new push to the same PR supersedes the previous run.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
+  # Docs-only skip is decided per job, NOT with paths-ignore on the trigger:
+  # a required check whose workflow never starts stays "pending" and blocks
+  # the merge forever. Skipped jobs still let the "CI passed" gate succeed.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.detect.outputs.code }}
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+
+    - name: Detect code changes
+      id: detect
+      env:
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      run: |
+        # Manual runs (no PR) always run everything.
+        if [ -z "$BASE_SHA" ]; then
+          echo "code=true" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+
+        # Capture first: a git failure aborts the step (bash -e), failing the
+        # job and the "CI passed" gate instead of silently skipping CI.
+        files=$(git diff --name-only "$BASE_SHA...$HEAD_SHA")
+
+        # An empty diff is unexpected; fail safe and run everything.
+        if [ -z "$files" ]; then
+          echo "No changed files detected, running full CI"
+          echo "code=true" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+
+        # Code changed unless EVERY changed file is docs-only.
+        code=false
+        while IFS= read -r file; do
+          case "$file" in
+            *.md|docs/*|LICENSE*) ;;
+            *) code=true ;;
+          esac
+        done <<< "$files"
+
+        echo "$(echo "$files" | wc -l) changed file(s), code=$code"
+        echo "code=$code" >> "$GITHUB_OUTPUT"
+
   lint:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     uses: ./.github/workflows/lint.yml
 
   security:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     uses: ./.github/workflows/security.yml
 
   tests:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     uses: ./.github/workflows/tests.yml
+
+  # Single check for the branch ruleset to require. Required checks can't
+  # depend on jobs that may be skipped, so this one always runs and passes
+  # when the others succeeded or were skipped (docs-only change).
+  ci-passed:
+    name: CI passed
+    needs: [ changes, lint, security, tests ]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+    - name: Check results
+      env:
+        FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+      run: |
+        if [ "$FAILED" == "true" ]; then
+          echo "A required job failed or was cancelled"
+          exit 1
+        fi
