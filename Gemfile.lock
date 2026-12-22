@@ -1,7 +1,7 @@
 GEM
   remote: https://rubygems.org/
   specs:
-    action_policy (0.7.8)
+    action_policy (0.7.9)
       ruby-next-core (>= 1.0)
     action_text-trix (2.1.21)
       railties
@@ -267,7 +267,7 @@ GEM
       racc (~> 1.4)
     nokogiri (1.19.7-x86_64-linux-gnu)
       racc (~> 1.4)
-    pagy (43.8.9)
+    pagy (43.8.10)
       json
       uri
       yaml
@@ -383,7 +383,7 @@ GEM
       rbs (>= 3, < 5)
     ruby-lsp-rails (0.4.8)
       ruby-lsp (>= 0.26.0, < 0.27.0)
-    ruby-next-core (1.2.0)
+    ruby-next-core (1.2.1)
     ruby-progressbar (1.13.0)
     sanitize (7.0.4)
       crass (~> 1.0.9)
